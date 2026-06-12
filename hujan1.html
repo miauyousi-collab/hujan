@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Media Pembelajaran: Proses Terjadinya Hujan</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Comic Sans MS', 'Chalkboard SE', 'Arial', sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: #e0f7fa;
+            color: #333;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        /* Kontainer Utama (Rasio 16:9 agar seperti PPT/Game) */
+        #game-container {
+            width: 1024px;
+            height: 576px;
+            background: white;
+            border: 8px solid #0288d1;
+            border-radius: 20px;
+            position: relative;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+
+        .slide {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: none;
+            padding: 40px;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .slide.active {
+            display: flex;
+        }
+
+        /* Tombol Umum */
+        .btn {
+            background: #ff9800;
+            color: white;
+            border: none;
+            padding: 15px 35px;
+            font-size: 22px;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 5px 0 #e65100;
+            transition: all 0.2s;
+            margin-top: 20px;
+        }
+
+        .btn:hover {
+            background: #ffb74d;
+            transform: translateY(-2px);
+        }
+
+        .btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 #e65100;
+        }
+
+        /* SLIDE 1: HALAMAN UTAMA */
+        #slide1 {
+            background: linear-gradient(to bottom, #4fc3f7, #e0f7fa);
+        }
+
+        #slide1 h1 {
+            font-size: 48px;
+            color: #01579b;
+            text-shadow: 2px 2px 4px rgba(255,255,255,0.8);
+            margin-bottom: 10px;
+        }
+
+        #slide1 p.desc {
+            font-size: 20px;
+            max-width: 700px;
+            line-height: 1.6;
+            color: #0277bd;
+            margin-bottom: 30px;
+        }
+
+        #slide1 .creator {
+            font-size: 16px;
+            color: #555;
+            position: absolute;
+            bottom: 20px;
+        }
+
+        /* SLIDE 2: SIMULASI */
+        #slide2 {
+            background: linear-gradient(to bottom, #87CEEB, #e0f7fa, #e1f5fe);
+            justify-content: flex-start;
+            padding-top: 20px;
+        }
+
+        .sim-title {
+            font-size: 28px;
+            color: #01579b;
+            margin-bottom: 20px;
+        }
+
+        /* Canvas Alam */
+        .sky-canvas {
+            width: 90%;
+            height: 320px;
+            background: linear-gradient(to bottom, #b3e5fc, #fff);
+            border-radius: 15px;
+            border: 4px dashed #0288d1;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Elemen Simulasi */
+        .sun {
+            width: 70px;
+            height: 70px;
+            background: #ffeb3b;
+            border-radius: 50%;
+            position: absolute;
+            top: 20px;
+            left: 40px;
+            box-shadow: 0 0 30px #ffeb3b;
+        }
+
+        .sea {
+            width: 100%;
+            height: 60px;
+            background: #0288d1;
+            position: absolute;
+            bottom: 0;
+        }
+
+        .cloud {
+            width: 120px;
+            height: 50px;
+            background: #fff;
+            border-radius: 50px;
+            position: absolute;
+            top: 60px;
+            right: 150px;
+            opacity: 0.5;
+            transition: all 1s;
+        }
+        .cloud::before, .cloud::after {
+            content: '';
+            position: absolute;
+            background: #fff;
+            border-radius: 50%;
+        }
+        .cloud::before { width: 60px; height: 60px; top: -30px; left: 15px; }
+        .cloud::after { width: 50px; height: 50px; top: -20px; right: 20px; }
+
+        /* Panah Penguapan */
+        .evaporation-arrows {
+            position: absolute;
+            bottom: 60px;
+            left: 200px;
+            font-size: 30px;
+            color: #fff;
+            display: none;
+            animation: floatUp 2s infinite linear;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(0); opacity: 0; }
+            50% { opacity: 0.8; }
+            100% { transform: translateY(-80px); opacity: 0; }
+        }
+
+        /* Rintik Hujan */
+        .rain-drop {
+            position: absolute;
+            background: #03a9f4;
+            width: 3px;
+            height: 15px;
+            opacity: 0;
+        }
+
+        @keyframes rainAnimation {
+            0% { transform: translateY(0); opacity: 0; }
+            50% { opacity: 1; }
+            100% { transform: translateY(150px); opacity: 0; }
+        }
+
+        .sim-controls {
+            margin-top: 15px;
+            display: flex;
+            gap: 15px;
+        }
+
+        .sim-btn {
+            background: #4caf50;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+        .sim-btn:hover { background: #66bb6a; }
+
+        .info-box {
+            background: rgba(255,255,255,0.9);
+            padding: 10px 20px;
+            border-radius: 10px;
+            margin-top: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            color: #01579b;
+            min-height: 44px;
+            width: 80%;
+        }
+
+        /* SLIDE 3: KUIS */
+        #slide3 {
+            background: linear-gradient(to bottom, #fff9c4, #fff);
+        }
+
+        .quiz-container {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            width: 80%;
+            max-width: 600px;
+        }
+
+        .question {
+            font-size: 22px;
+            color: #01579b;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .opt-btn {
+            background: #f5f5f5;
+            border: 2px solid #bdbdbd;
+            padding: 12px;
+            font-size: 18px;
+            border-radius: 8px;
+            cursor: pointer;
+            text-align: left;
+            transition: 0.2s;
+        }
+
+        .opt-btn:hover { background: #e0e0e0; }
+        
+        /* Navigasi Pojok Atas */
+        .nav-top {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            z-index: 10;
+        }
+        .nav-top-btn {
+            background: #e0f2f1;
+            border: 2px solid #009688;
+            color: #009688;
+            padding: 5px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="game-container">
+        
+        <div class="nav-top" id="nav-top" style="display: none;">
+            <button class="nav-top-btn" onclick="goToSlide(1)">🏠 Menu Utama</button>
+        </div>
+
+        <div id="slide1" class="slide active">
+            <h1>Bagaimana Hujan Terjadi?</h1>
+            <p class="desc">Halo teman-teman! Yuk, kita belajar bersama bagaimana air di bumi bisa naik ke langit dan turun lagi menjadi hujan yang menyegarkan! Klik tombol di bawah untuk mulai berpetualang!</p>
+            <button class="btn" onclick="goToSlide(2)">Mulai Bermain! ➔</button>
+            <div class="creator">Oleh: <strong>Taufiq Rahman</strong></div>
+        </div>
+
+        <div id="slide2" class="slide">
+            <h2 class="sim-title">Laboratorium Hujan Mini 🌤️</h2>
+            
+            <div class="sky-canvas" id="sky-canvas">
+                <div class="sun"></div>
+                <div class="cloud" id="main-cloud"></div>
+                <div class="sea"></div>
+                
+                <div class="evaporation-arrows" id="evap-arrows">↑ ↑ ↑</div>
+            </div>
+
+            <div class="info-box" id="info-text">
+                Klik tombol langkah di bawah secara berurutan untuk melihat keajaiban alam!
+            </div>
+
+            <div class="sim-controls">
+                <button class="sim-btn" onclick="stepEvaporation()">1. Air Menguap</button>
+                <button class="sim-btn" onclick="stepCondensation()">2. Jadi Awan</button>
+                <button class="sim-btn" onclick="stepPrecipitation()">3. Hujan Turun!</button>
+            </div>
+
+            <button class="btn" style="font-size: 16px; padding: 8px 20px;" onclick="goToSlide(3)">Lanjut ke Kuis Keren ➔</button>
+        </div>
+
+        <div id="slide3" class="slide">
+            <h2>Uji Hebatmu! 🏆</h2>
+            <p style="margin-bottom: 20px;" id="quiz-intro">Jawab pertanyaan di bawah ini dengan benar ya!</p>
+            
+            <div class="quiz-container" id="quiz-box">
+                <div class="question" id="quiz-question">Apa nama proses maraknya air laut menguap karena panas matahari?</div>
+                <div class="options">
+                    <button class="opt-btn" onclick="checkAnswer(true, this)">A. Evaporasi (Penguapan)</button>
+                    <button class="opt-btn" onclick="checkAnswer(false, this)">B. Kondensasi (Pengembunan)</button>
+                    <button class="opt-btn" onclick="checkAnswer(false, this)">C. Presipitasi (Hujan)</button>
+                </div>
+            </div>
+
+            <div id="result-box" style="display:none; margin-top: 20px;">
+                <h3 id="result-text" style="font-size: 24px;"></h3>
+                <button class="btn" onclick="restartMedia()">Main Lagi Dari Awal 🔄</button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // Fungsi Navigasi Slide
+        function goToSlide(slideNumber) {
+            // Sembunyikan semua slide
+            document.querySelectorAll('.slide').forEach(slide => {
+                slide.classList.remove('active');
+            });
+            // Tampilkan slide yang dituju
+            document.getElementById('slide' + slideNumber).classList.add('active');
+
+            // Tampilkan/Sembunyikan tombol Home di pojok atas
+            if(slideNumber > 1) {
+                document.getElementById('nav-top').style.display = 'block';
+            } else {
+                document.getElementById('nav-top').style.display = 'none';
+            }
+        }
+
+        // --- Logika Slide 2 (Simulasi) ---
+        const cloud = document.getElementById('main-cloud');
+        const arrows = document.getElementById('evap-arrows');
+        const infoText = document.getElementById('info-text');
+        const canvas = document.getElementById('sky-canvas');
+
+        function resetSim() {
+            cloud.style.background = '#fff';
+            cloud.style.transform = 'scale(1)';
+            arrows.style.display = 'none';
+            // Hapus rintik hujan kuno jika ada
+            document.querySelectorAll('.rain-drop').forEach(drop => drop.remove());
+        }
+
+        function stepEvaporation() {
+            resetSim();
+            arrows.style.display = 'block';
+            infoText.innerHTML = "☀️ <strong>1. Evaporasi:</strong> Matahari menyinari air laut/sungai hingga menjadi hangat, lalu air berubah jadi uap air dan terbang ke atas langit!";
+        }
+
+        function stepCondensation() {
+            resetSim();
+            cloud.style.background = '#78909c'; // Awan berubah jadi kelabu/mendung
+            cloud.style.transform = 'scale(1.3)';
+            infoText.innerHTML = "☁️ <strong>2. Kondensasi:</strong> Di langit yang dingin, uap air berkumpul membentuk awan hitam yang tebal dan berat!";
+        }
+
+        function stepPrecipitation() {
+            resetSim();
+            cloud.style.background = '#546e7a';
+            infoText.innerHTML = "🌧️ <strong>3. Presipitasi (Hujan):</strong> Karena awan sudah terlalu berat dan tidak bisa menampung air lagi, butiran air pun jatuh ke bumi sebagai hujan!";
+            
+            // Membuat efek rintik hujan secara acak menggunakan JS sederhana
+            for (let i = 0; i < 40; i++) {
+                let drop = document.createElement('div');
+                drop.classList.add('rain-drop');
+                drop.style.left = (Math.random() * 300 + 500) + 'px'; // Jatuh di sekitar awan
+                drop.style.top = '110px';
+                drop.style.animation = `rainAnimation ${0.5 + Math.random() * 0.5}s infinite linear`;
+                drop.style.animationDelay = (Math.random() * 0.5) + 's';
+                canvas.appendChild(drop);
+            }
+        }
+
+        // --- Logika Slide 3 (Kuis) ---
+        function checkAnswer(isCorrect, element) {
+            const quizBox = document.getElementById('quiz-box');
+            const resultBox = document.getElementById('result-box');
+            const resultText = document.getElementById('result-text');
+            const intro = document.getElementById('quiz-intro');
+
+            quizBox.style.display = 'none';
+            intro.style.display = 'none';
+            resultBox.style.display = 'block';
+
+            if (isCorrect) {
+                resultText.innerHTML = "🎉 HEBAT! Jawabanmu Benar! <br><span style='font-size:18px; color: green;'>Kamu sudah paham proses evaporasi. 🌟</span>";
+                resultText.style.color = "#2e7d32";
+            } else {
+                resultText.innerHTML = "Opps! Kurang Tepat Teman-teman.. 💧",
+                resultText.innerHTML = "😅 Yuk Coba Lagi! <br><span style='font-size:18px; color: red;'>Ingat, air menguap ke atas disebut Evaporasi.</span>";
+                resultText.style.color = "#c62828";
+            }
+        }
+
+        function restartMedia() {
+            // Reset Kuis
+            document.getElementById('quiz-box').style.display = 'block';
+            document.getElementById('quiz-intro').style.display = 'block';
+            document.getElementById('result-box').style.display = 'none';
+            // Reset Simulasi
+            resetSim();
+            infoText.innerHTML = "Klik tombol langkah di bawah secara berurutan untuk melihat keajaiban alam!";
+            // Kembali ke Slide 1
+            goToSlide(1);
+        }
+    </script>
+</body>
+</html>
